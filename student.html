@@ -260,8 +260,8 @@ function rpc(method, data) {
       const record = emptyRecord();
       const now = new Date().toISOString();
       for (const key of ['A','R']) {
-        BANK[key].forEach((q,index)=>updateRecord(record,{type:'answer',key,index,choice:q[3]},now,true));
-        updateRecord(record,{type:'submit',key},now,true);
+        BANK[key].forEach((q,index)=>updateRecord(record,{type:'answer',key,index,choice:q[3]},now));
+        updateRecord(record,{type:'submit',key},now);
       }
       return Promise.resolve({record,progress:Object.fromEntries(COURSES.map((_,i)=>[i,'mastered'])),
         questions:visibleQuestions(),teacher:false,available:['A','R']});
@@ -269,7 +269,7 @@ function rpc(method, data) {
     const record = prepareDrafts(localRecord(course) || emptyRecord());
     const now = new Date().toISOString();
     if (method === 'mutate') {
-      updateRecord(record, data, now, GUEST ? "guest" : true);
+      updateRecord(record, data, now);
       if (GUEST) guestRecords.set(course,record);
       else localStorage.setItem(storageKey(course), JSON.stringify(record));
     }
@@ -279,7 +279,7 @@ function rpc(method, data) {
       return Promise.resolve(sampleStats());
     }
     return Promise.resolve({record, progress:localProgress(), questions:visibleQuestions(), teacher:!GUEST,
-      available:Object.keys(titles).filter(key => canStart(record,key,now,GUEST ? "guest" : true))});
+      available:Object.keys(titles).filter(key => canStart(record,key))});
   }
   return new Promise((resolve,reject) => {
     const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
@@ -290,11 +290,12 @@ function rpc(method, data) {
 function page(title, content, eyebrow = bookTitle()) {
   return '<section class="work"><span class="label">'+eyebrow+'</span><h1 tabindex="-1">'+title+'</h1>'+content+'</section>';
 }
-function questionResult(key, result) {
+function questionResult(key, result, reviewable = true) {
   return result.items.map(item => {
     const q = item.prompt ? item : state.questions[key][item.index];
-    const done = state.record.corrected[key+':'+item.index];
-    return '<details class="panel result" data-review="'+key+':'+item.index+'"><summary>第 '+(item.index+1)+' 題 · '+esc(q.skill)+' <span class="review-tag '+(!item.correct&&!done?'waiting':'')+'">'+(item.correct?'答對':done?'已訂正':'待訂正')+'</span></summary><h3>'+esc(q.prompt)+'</h3><dl class="answer-review"><div><dt>我的答案</dt><dd>'+letters[item.selected]+'　'+esc(q.options[item.selected])+'</dd></div><div><dt>正確答案</dt><dd>'+letters[item.answer]+'　'+esc(q.options[item.answer])+'</dd></div><div><dt>概念解析</dt><dd>'+esc(item.explanation)+'</dd></div></dl>'+(item.pages?.length?'<p class="status">教材核對線索 · 教師用書 PDF 第 '+item.pages.join('、')+' 頁</p>':'')+'<div class="actions"><a href="'+videoFor()+'&amp;t='+item.time+'s" target="_blank" rel="noopener">回看對應片段 ↗</a>'+(!item.correct&&!done?button('標記已訂正','correct:'+key+':'+item.index,true):'')+'</div></details>';
+    const done = reviewable && state.record.corrected[key+':'+item.index];
+    const tag = item.correct?'答對':!reviewable?'答錯':done?'已訂正':'待訂正';
+    return '<details class="panel result" data-review="'+(reviewable?key+':'+item.index:'')+'"><summary>第 '+(item.index+1)+' 題 · '+esc(q.skill)+' <span class="review-tag '+(!item.correct&&!done?'waiting':'')+'">'+tag+'</span></summary><h3>'+esc(q.prompt)+'</h3><dl class="answer-review"><div><dt>我的答案</dt><dd>'+letters[item.selected]+'　'+esc(q.options[item.selected])+'</dd></div><div><dt>正確答案</dt><dd>'+letters[item.answer]+'　'+esc(q.options[item.answer])+'</dd></div><div><dt>概念解析</dt><dd>'+esc(item.explanation)+'</dd></div></dl>'+(item.pages?.length?'<p class="status">教材核對線索 · 教師用書 PDF 第 '+item.pages.join('、')+' 頁</p>':'')+'<div class="actions"><a href="'+videoFor()+'&amp;t='+item.time+'s" target="_blank" rel="noopener">回看對應片段 ↗</a>'+(reviewable&&!item.correct&&!done?button('標記已訂正','correct:'+key+':'+item.index,true):'')+'</div></details>';
   }).join('');
 }
 function singleScene(index, hero = false) {
@@ -304,12 +305,22 @@ function nextStep() {
   const {record, available} = state;
   if (!available.includes('A')) return ['teacher','查看教師總覽'];
   if (!record.results.A) return ['quiz:A',record.drafts.A?'繼續 A 卷':'開始 A 卷'];
-  if (GUEST && record.results.A?.passed && !record.results.B && available.includes('B') && record.results.R) return ['quiz:B','練習 B 卷'];
   if (record.results.R?.passed) return ['course-collection','查看本課藏頁'];
   if (record.results.R) return ['result:R','查看複習結果'];
   if (available.includes('R')) return ['quiz:R','開始隔次複習'];
   if (!record.results.B && available.includes('B')) return ['quiz:B','開始 B 卷'];
   return ['result:'+(record.results.B?'B':'A'),'查看檢測結果'];
+}
+function courseTests() {
+  const {record,available} = state;
+  if (!record.results.A) return '';
+  const actions = Object.entries(titles).map(([name,title])=>{
+    if (record.retakeOpen?.[name]) return button('繼續'+(name==='R'?'複習':' '+name+' 卷')+'重測','quiz:'+name,true);
+    if (record.results[name]) return button('查看'+(name==='R'?'複習':' '+name+' 卷')+'結果','result:'+name,true);
+    if (available.includes(name)) return button(name==='B'?'開始 B 卷':'開始隔次複習','quiz:'+name,true);
+    return name==='R'?'<span class="status">'+title+'於 A 或 B 卷達標後開放。</span>':'';
+  }).join('');
+  return '<section class="panel result"><h2>本課測驗</h2><div class="actions">'+actions+'</div></section>';
 }
 function render() {
   if (STUDENT_PORTAL) sampleCourseTime();
@@ -324,20 +335,24 @@ function render() {
     const status = state.record.results.R?.passed?'已收入你的古文藏冊':completed?
       '已完成 '+completed+' 份作答':count?'A 卷已作答 '+count+'／10 題':'完成檢測與複習後解鎖本課藏頁。';
     root.innerHTML = '<div class="course-top">'+button('← 14 篇進度','journey',true)+'</div><section class="hero course-hero"><div class="intro"><div class="meta">'+esc(BLESSINGS[course][0])+' · 技高古文學習</div><h1 class="'+(courseName().length>7?'long-title':'')+'" tabindex="-1">'+esc(courseName())+'</h1><div class="actions">'+button('觀看影片','video')+button(label,action,true)+'</div></div>'+singleScene(course,true)+'</section><div class="subgrid"><section class="panel"><h2>這一課怎麼讀</h2><p class="course-guide">'+esc(COURSES[course].introduction)+'</p><ol class="reading-points">'+COURSES[course].concepts.map(text=>'<li>'+esc(text)+'</li>').join('')+'</ol><p class="status">題庫狀態 · '+esc(COURSES[course].bankStatus)+'</p></section><section class="panel accent"><h2>本課藏頁</h2><p>'+status+'</p><div class="actions">'+button('查看本課藏頁','course-collection',true)+button('我的藏冊','collection',true)+'</div></section></div>';
+    root.insertAdjacentHTML('beforeend',courseTests());
   } else if (view === 'video') {
     root.innerHTML = page(bookTitle()+'三分鐘影片','<div class="panel"><p>也可在 YouTube 開啟影片。</p><div class="actions">'+button('載入播放器','embed')+'<a href="'+videoFor()+'" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></div><div id="video-frame"></div></div><div class="actions toolbar">'+button('回到課程','home',true)+button(...nextStep().slice().reverse())+'</div>');
   } else if (view === 'quiz') {
     const questions = state.questions[key], q = questions[index], draft = state.record.drafts[key] || [];
     const done = draft.filter(value=>value!==null).length;
-    const label = titles[key]+' '+(index+1)+'／'+questions.length;
+    const label = titles[key]+(state.record.retakeOpen?.[key]?'重測':'')+' '+(index+1)+'／'+questions.length;
     root.innerHTML = page(label,'<div class="question-nav" aria-label="跳至指定題號">'+questions.map((_,i)=>'<button '+(i===index?'aria-current="step" ':'')+'class="'+(draft[i]!=null?'filled':'')+'" data-do="jump:'+i+'">'+(i+1)+'</button>').join('')+'</div><div class="panel result"><span class="label">'+esc(q.skill)+'</span><h2>'+esc(q.prompt)+'</h2><div class="options">'+q.options.map((option,i)=>'<button class="option" aria-pressed="'+(draft[index]===i)+'" data-do="answer:'+i+'">'+letters[i]+'　'+esc(option)+'</button>').join('')+'</div><p class="status">'+(remote||GUEST?'已作答 ':'已儲存 ')+done+'／'+questions.length+' 題'+(remote?' · <span data-save-status role="status"></span>':'')+'</p>'+(remote?'<button class="quiet" data-do="retry-save" hidden>重試儲存</button>':'')+ '<div class="actions toolbar">'+(index?button('上一題','jump:'+(index-1),true):button('回課程','home',true))+(index<questions.length-1?button('下一題','jump:'+(index+1)):button('交卷','submit'))+'</div></div>');
     if (remote) updateSaveStatus();
   } else if (view === 'result') {
     const result = state.record.results[key];
     const [action,label] = nextStep();
-    const nextHint = result.passed && !state.record.results.R && !state.available.includes('R')
-      ? '<p>檢測達標，隔次複習將於次日開放。</p>' : '';
-    root.innerHTML = page(titles[key]+'結果','<div class="panel"><span class="score">'+result.score+' / '+result.items.length+'</span><p>'+ (result.passed?'本次達標':'本次待補強')+' · 核心題'+(result.items.every(i=>!i.core||i.correct)?'全對':'待訂正')+'</p>'+nextHint+'<div class="actions">'+(action!=='result:'+key&&action!=='quiz:B'?button(label,action):'')+(key==='A'?button('查看給你的信','course-collection',true):'')+button('回到課程','home',true)+'</div></div>'+(key==='A'?bGuide(): '')+radar(key,result)+questionResult(key,result));
+    const retry = state.record.retests?.[key];
+    const latest = retry?.result || result;
+    const stats = retry?'<p class="status">首次 '+retry.first.score+' 分 · 最近一次重測 '+latest.score+' 分（'+(latest.passed?'達標':'待補強')+'）</p>':'';
+    const retryButton = SHOWCASE?'':button(state.record.retakeOpen?.[key]?'繼續重新測驗':'重新測驗','retest:'+key,true);
+    const latestDetails = retry?.result?'<details class="panel result"><summary>查看最近一次重測的答題解析</summary>'+questionResult(key,latest,false)+'</details>':'';
+    root.innerHTML = page(titles[key]+'結果','<div class="panel"><span class="score">'+result.score+' / '+result.items.length+'</span><p>'+ (result.passed?'計入成績已達標':'計入成績待補強')+' · 核心題'+(result.items.every(i=>!i.core||i.correct)?'全對':'待訂正')+'</p>'+stats+'<div class="actions">'+(action!=='result:'+key&&action!=='quiz:B'?button(label,action):'')+(key==='A'?button('查看給你的信','course-collection',true):'')+retryButton+button('回到課程','home',true)+'</div></div>'+(key==='A'?bGuide(): '')+latestDetails+radar(key,result)+questionResult(key,result));
   } else if (view === 'errors') {
     let rows = '';
     let total = 0, remaining = 0;
@@ -357,14 +372,10 @@ function render() {
   }
 }
 function bGuide() {
-  const {record,available} = state;
-  const first = record.results.A;
-  if (!first) return '';
+  const {record} = state;
+  if (!record.results.A || SHOWCASE) return '';
   if (record.results.B) return '<section class="panel result"><h2>B 卷已完成</h2>'+button('查看 B 卷結果','result:B',true)+'</section>';
-  if (available.includes('B')) return '<section class="panel result accent"><h2>B 卷已開放</h2><p>'+ (first.passed?'訪客可用 B 卷加練，也可以直接做複習。':'A 卷錯題已全部訂正，現在可以用 B 卷重測。')+'</p>'+button(record.drafts.B?'繼續 B 卷':'開始 B 卷','quiz:B')+'</section>';
-  if (first.passed) return '<section class="panel result"><h2>下一步是隔次複習</h2><p>A 卷已達標，校內學習流程可直接進入隔次複習。</p></section>';
-  const left = first.items.filter(item=>!item.correct && !record.corrected['A:'+item.index]).length;
-  return '<section class="panel result accent"><h2>B 卷尚未開放</h2><p>A 卷尚有 <strong>'+left+' 題</strong>待訂正。逐題看解析並標記已訂正後，即可進入 B 卷。</p>'+ (view==='result'?button('前往錯題本','errors',true):'')+'</section>';
+  return '<section class="panel result accent"><h2>B 卷已開放</h2><p>'+ (record.results.A.passed?'可以選做 B 卷加練，也可以直接做隔次複習。':'可以先看 A 卷解析，再用 B 卷練習。B 卷達標後即可做隔次複習。')+'</p>'+button(record.drafts.B?'繼續 B 卷':'開始 B 卷','quiz:B')+'</section>';
 }
 function journey() {
   const mastered = Object.values(state.progress).filter(value=>value==='mastered').length;
@@ -467,8 +478,8 @@ async function flushAnswers() {
   saveError = false;
   writingAnswers = (async()=>{
     try {
-      const {course,key} = entries[0];
-      await rpc('mutate',{type:'answers',course,key,answers:entries.map(({index,choice})=>({index,choice}))});
+      const {course,key,attempt} = entries[0];
+      await rpc('mutate',{type:'answers',course,key,...(attempt?{attempt}:{}),answers:entries.map(({index,choice})=>({index,choice}))});
     } catch (error) {
       for (const entry of entries) if (!queuedAnswers.has(entry.index)) queuedAnswers.set(entry.index,entry);
       saveError = true;
@@ -483,7 +494,7 @@ async function flushAnswers() {
 function selectAnswer(choice) {
   const draft = state.record.drafts[key] ??= Array(state.questions[key].length).fill(null);
   draft[index] = choice;
-  queuedAnswers.set(index,{course,key,index,choice});
+  queuedAnswers.set(index,{course,key,index,choice,attempt:state.record.retakeOpen?.[key]});
   if (!saveError) scheduleAnswers();
   render();
   updateSaveStatus();
@@ -552,7 +563,7 @@ document.addEventListener('click',async event=>{
       window.scrollTo(0,0);
       return;
     }
-    if (remote && ['course','course-page','quiz','result','submit','correct','retry-save'].includes(action)) await flushAnswers();
+    if (remote && ['course','course-page','quiz','result','submit','correct','retest','retry-save'].includes(action)) await flushAnswers();
     if (action === 'retry-save') return;
     if (action === 'certificate-mail' && STUDENT_PORTAL) {await studentCertificate(); return;}
     if (action === 'card' || action === 'certificate') {downloadCard(action==='certificate'); return;}
@@ -578,16 +589,26 @@ document.addEventListener('click',async event=>{
     } else {
       if (action === 'quiz' || action === 'result') {
         key = arg;
-        view = state.record.results[key] ? 'result' : 'quiz';
+        view = state.record.results[key] && (action==='result' || !state.record.retakeOpen?.[key]) ? 'result' : 'quiz';
         index = Math.max(0,state.record.drafts[key]?.indexOf(null) ?? 0);
+      } else if (action === 'retest') {
+        const previous = state.record.retests?.[arg]?.attempt;
+        if (!state.record.retakeOpen?.[arg]) {
+          state=await rpc('mutate',{type:'retest',course,key:arg,...(previous?{attempt:previous}:{})});
+        }
+        key=arg;
+        index=Math.max(0,state.record.drafts[key]?.indexOf(null) ?? 0);
+        view='quiz';
       } else if (action === 'jump') index = Number(arg);
       else if (['answer','submit','correct'].includes(action)) {
         if (action === 'submit' && state.record.drafts[key]?.some(value=>value===null)) throw new Error('請完成全部題目後再交卷。');
         notice.textContent = '儲存中…';
-        state = await rpc('mutate',{type:action,course,key:action==='correct'?arg:key,
+        const attempt=state.record.retakeOpen?.[key];
+        state = await rpc('mutate',{type:action,course,key:action==='correct'?arg:key,...(attempt?{attempt}:{}),
+          ...(action==='correct'?{resultDate:state.record.results[arg].date}:{}),
           index:action==='correct'?Number(extra):index, choice:action==='answer'?Number(arg):null});
         notice.textContent = '';
-        if (action === 'submit') view = key === 'R' && state.record.results.R?.passed ? 'course-collection' : 'result';
+        if (action === 'submit') view = !attempt && key === 'R' && state.record.results.R?.passed ? 'course-collection' : 'result';
       } else view = action;
       render();
     }
