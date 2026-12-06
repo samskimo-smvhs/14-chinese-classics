@@ -20,12 +20,63 @@ progress{width:100%;height:12px;accent-color:var(--green)}.chapter-list{display:
 .hero-scene{width:100%;align-self:center;aspect-ratio:16/9;min-height:0}.hero-scene img{object-fit:fill}
 .collection-credit{margin-bottom:15px}.collection-credit p{margin:4px 0}.bookplate{margin:0;position:relative;min-height:176px;padding:30px clamp(23px,7vw,62px) 52px;text-align:center;align-items:center;font:700 clamp(19px,4vw,32px)/1.65 var(--serif)}.bookplate p{margin:0;max-width:24em;color:inherit}.bookplate b{color:#fcf3d8;position:absolute;right:14px;bottom:13px;line-height:1.3}.journey-letter .letter-envelope+.letter-envelope{margin-top:14px}
 .panel .course-guide{margin:10px 0 16px;font-size:16px;line-height:1.8;color:var(--ink)}
+.guest-notice{display:flex;flex-wrap:wrap;gap:4px 14px;padding:11px 15px;margin-top:14px;background:#eaece2;color:var(--green);border-left:3px solid var(--green);font-size:14px}
+
+.teacher-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.teacher-heading p{margin:0}
+.teacher-scopes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.teacher-scope{display:grid;gap:6px;padding:16px 18px;background:#fffdf8;color:var(--green);border:1px solid var(--line);border-radius:4px;text-align:left}
+.teacher-scope strong{font:700 22px var(--serif)}
+.teacher-scope span{color:var(--muted);font-size:14px}
+.teacher-scope[aria-pressed=true]{background:#e4ebe1;border-color:#769481}
+.teacher-picker{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--green);font-weight:700}
+.teacher-picker select{font:inherit;background:#fffdf8;color:var(--ink);border:1px solid #9ca99d;border-radius:4px;min-height:44px;padding:6px 12px;max-width:70%}
+.teacher-table{overflow:auto;background:#fffdf8;border:1px solid var(--line);border-radius:4px}
+.teacher-table table{min-width:665px;font-variant-numeric:tabular-nums}
+.teacher-table th,.teacher-table td{padding:10px 12px}
+.teacher-table thead th{background:#e4ebe1;color:var(--green);white-space:nowrap}
+.teacher-table tr:nth-child(even){background:#f4f3eb}
+.teacher-table tr:last-child td,.teacher-table tbody tr:last-child th{border-bottom:0}
+.teacher-table progress{display:block;max-width:92px;height:7px}
+.teacher-lesson{color:var(--green);text-align:left;font-weight:700}
+.teacher-course-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.teacher-course-stats div{background:#fffdf8;padding:12px}
+.teacher-course-stats dt{color:var(--muted);font-size:13px}
+.teacher-course-stats dd{margin:4px 0 0;font-weight:700}
+@media(max-width:560px){.teacher-scopes{grid-template-columns:1fr;gap:8px}.teacher-heading{gap:8px}.teacher-table :is(th,td){padding:8px}.teacher-table tbody th{position:sticky;left:0;background:#fffdf8;max-width:130px}.teacher-heading .btn{white-space:nowrap}}
 </style></head><body class="wrap" data-art="hero.jpg"><header class="mast"><a class="brand" href="#" data-do="journey"><span class="seal">古</span>三分鐘讀技高古文</a><nav aria-label="學習導覽"><button data-do="journey">14 篇進度</button><button data-do="home">本課</button><button data-do="errors">錯題本</button><button data-do="collection">藏冊</button></nav></header><div id="notice" class="error" role="status"></div><main aria-label="學習內容"></main><footer class="footer"><span id="mode">載入學習區…</span><span class="site-credit">系統設計　高雄市立三民家商國文科黃一軒</span><button class="quiet" data-do="teacher" id="teacher-link" hidden>教師入口</button></footer><script>const COURSES = [{"name":"師說","video":"FQcTG2BocE8","concepts":["從師與擇師：人難免有惑，向先明白所求道理的人請益。","論證結構：立論、三組對比、孔子例證、贈文緣由。","聞道與專攻：師生各有所長，可以互相學習。"],"introduction":"唐代韓愈見士大夫以從師為恥，便寫下這篇文章贈給向他求學的李蟠。讀時留意他如何先說明人為何要從師，再用三組對比和孔子的例子，說明該以什麼標準擇師。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"桃花源記","video":"586eisUUTwo","concepts":["村中景象：良田美池與老幼安樂，呈現安定自足的田園生活。","留記的鋪墊：漁人出山後沿途留記，後來的重尋因此有了線索。","首尾對照：初次無意偶入，後來有意尋訪反而不可得。"],"introduction":"陶淵明生活於東晉末年，藉武陵漁人的奇遇寫出對安定生活的嚮往。讀時先跟著漁人進村，看看田園與人情如何動人，再想想為什麼明明留下了記號，卻再也找不到入口。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"種樹郭橐駝傳","video":"4Xj1duV3VXI","concepts":["順性原則：順木之天、以致其性，是讓樹按自己的本性發育。","他植者做法：他人的根彎、換新土或覆土失當，都不合樹的生長需求。","繁令擾民：官吏反覆召集與催促，百姓不得安生、難以生產。"],"introduction":"唐代柳宗元借長安種樹人郭橐駝的本領，談官吏該怎麼對待百姓。讀時比較兩種種樹方法，再看文章如何從傷樹轉到擾民。照顧得勤，為什麼反而可能妨礙生長？","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"夢溪筆談選","video":"FTBe_IrGz4I","concepts":["磨鏡疑問：不懂曲度與用途的關係，磨平古鏡就失去原有設計。","鑑賞方法：把可見物態與生活經驗互證，比只聽名聲有根據。","爭議與解釋：先呈現監察官員的批評，再說明措施如何幫助貧民。"],"introduction":"北宋沈括把見聞和研究寫成筆記。本課選了鑄鏡、看畫和救荒三則。讀時找出每則用來判斷的線索，看看器物的用途、畫中的細節和災年的民生，如何改變我們對事情的理解。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"郁離子選","video":"eIj1jLnh9nA","concepts":["修屋象徵：巧匠比治國良才，材料比各種可用人才。","鄉人遭遇：鄉人學做傘遇大旱，改學取水又遇大雨。","善農對照：善農者堅守專業度過災年，與鄉人反覆轉行對照。"],"introduction":"元末劉基常借寓言談治國與處世。讀〈魯般〉時想想巧匠和木材各指什麼，讀〈鄙人學蓋〉時再比較鄉人與善農者的選擇。兩則分別談適才任用，以及如何把專業做深、為未來準備。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"岳陽樓記","video":"rJLdbnuWJ4I","concepts":["過渡設問：「覽物之情，得無異乎」引出陰雨與晴明兩組感受。","月夜比喻：浮光如躍金、靜影如沉璧，皆寫水面的月光。","進退皆憂：居廟堂憂民，處江湖憂君，無論進退皆有牽掛。"],"introduction":"北宋滕子京重修岳陽樓，請好友范仲淹作記。范仲淹先寫登樓者逢雨而悲、遇晴而喜，再提出古仁人的胸襟。讀時留意，文章怎麼從個人的感受轉到對百姓與天下的關懷。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"燭之武退秦師","video":"HfQHYG_jvOA","concepts":["說客開場：先承認鄭國危急，接著詢問滅鄭對秦國是否有利。","過去背信：晉惠公曾受秦幫助，卻未履行割地承諾。","晉的判斷：晉文公以不仁、不知、不武拒絕追擊秦軍。"],"introduction":"《左傳》記下春秋時秦、晉聯軍圍鄭，燭之武臨危出使的經過。讀說辭時，試著站在秦穆公的位置，依序想想滅鄭、留鄭各有何利害，以及晉國的過去和未來為何值得留意。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"賈探春敏慧興利","video":"ltE24ZoN8ck","concepts":["小園啟發：賴家小園先供家用，再利用剩餘物產取得收益。","人事協調：透過平兒取得王熙鳳認可，使改革更能取得共識。","帳目管理：園內管理帳目，避免利益再被帳房層層剝削。"],"introduction":"這段節選自曹雪芹《紅樓夢》第五十六回。王熙鳳休養期間，探春參與理家，從重複花費和園中物產看出改革的機會。讀時留意寶釵、平兒等人提出的顧慮，看看新制度如何兼顧利益與人情。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"蘭亭集序","video":"wpafxfBIwK4","concepts":["與會者：「少長咸集」指出年少與年長者都到場。","由聚會到人生：即使生活方式不同，人都可能暫時自足，後來又情隨事遷。","跨代共感：由讀前人的文想到後人讀今人的文，連接三個時代。"],"introduction":"東晉王羲之與友人暮春聚於蘭亭，飲酒賦詩，後來為詩集作序。讀時跟著文章從賞景相聚的喜悅，走到歡樂易逝的感慨，再想想他為什麼要把這群人和當天的詩留下來。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"天工開物選","video":"bZzwAVF5wsk","concepts":["運輸價值：有需求的物品即使便宜，也可藉交通搬有運無。","提取技術：植物藏有油脂，藉處理和壓榨才成為可用物資。","紙的不同用途：精紙可書寫，粗紙也可擋風、護物。"],"introduction":"明代宋應星在《天工開物》中記錄農工技術。本課選舟車、油脂與造紙三篇緒言。讀時可以從遠行、夜讀和傳遞消息的需要出發，看看自然材料經過人的巧思，如何成為日常所用之物。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"赤壁賦","video":"dvRVHGuu4lY","concepts":["歌簫轉折：主人的歌與客的簫相和，情緒由樂轉悲。","問答功能：主客問答讓悲嘆轉為對變與不變的思考。","無盡之意：「物與我皆無盡」由整體延續看生命，非指肉身永生。"],"introduction":"北宋蘇軾謫居黃州時，與友人夜遊赤壁。讀時聽聽簫聲為什麼讓客人感嘆生命短暫，再看蘇軾如何以同一江水、同一輪月，從變與不變兩面回應，讓眾人由悲轉喜。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"臺煤減稅片","video":"UjfmjSjBujU","concepts":["外銷理由：內地仰賴煤供民生，作者認為臺灣本地需求較少而宜外銷。","外部比較：西洋煤量少價昂提供機會，東洋低成本仍構成壓力。","稅額判讀：出口臺煤每噸稅銀降到一錢，而非減少一錢。"],"introduction":"臺灣建省前，沈葆楨在這份奏摺附片中建議調降臺煤出口稅。讀時先比較臺煤與外煤的競爭條件，再順著他的推論看下去：減稅如何可能打開銷路，進而帶動採煤與就業？","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"清代臺灣鐵路買票收費章程","video":"3jA6fJBKRIE","concepts":["貨物計費：貨物依特性按重量或體積計價。","古今用語：「碼頭」在章程中指鐵路車站。","收費規範：禁止浮收和以多報少，從旅客與工作人員兩方面防弊。"],"introduction":"清代臺北至錫口通車試辦客貨運輸，全臺輪船鐵路商務總局公告了這份章程，由唐贊袞收入《臺陽見聞錄》。讀時可分別站在旅客和站務人員的角度，看條文如何定價、保護乘客並防止舞弊。","bankStatus":"完成首輪逐題複核 · 待試教校準"},{"name":"庖丁解牛","video":"BsbqsG8ITAs","concepts":["技藝進程：由見全牛到見結構，最後能以心神把握運刀分寸。","游刃有餘：「以無厚入有間」指薄刃從骨節空隙游走。","兩次稱讚：文惠君由讚賞技藝進一步領悟養生，點明寓意。"],"introduction":"這則寓言出自《莊子・養生主》。文惠君觀看庖丁解牛，從讚歎技藝轉而體會養生之道。讀時留意庖丁怎麼順著牛體的空隙運刀，以及技藝純熟之後，為何遇到難處仍然戒慎。","bankStatus":"完成首輪逐題複核 · 待試教校準"}];
 const TEACHER_PORTAL = false; const EXTERNAL_PORTAL = false; const STUDENT_PORTAL = true; const QUADRANTS = ["tr","tl","tr","bl","tr","tr","tr","tr","tr","tl","tl","bl","tr","tl"]; const LETTERS = [{"count":3,"theme":"認識自己","title":"留意你在乎的事","paragraphs":["親愛的同學：","你已經讀完三篇。合上課本以前，想一想，哪一個人物或哪一句話，曾讓你讀到一半想停下來？也許是桃花源裡那種安穩、彼此照應的日子，也許是郭橐駝知道什麼時候該動手、什麼時候該讓樹自己長。你留意的地方，多少也說出了你在乎的事。","往後選科系、找工作，常有人問你擅長什麼。你也可以問自己：做哪一件事時，我願意多花一點時間？遇到哪個問題，我想再弄懂一些？答案可以很小，像是願意把一道菜試做第二次，或發現自己喜歡把複雜的事說給同學聽。把它記下來，找個機會再做一次。","願你慢慢認識自己，也給自己一點長成的時間。等你知道自己在乎什麼，下一步，便可以試著問問身旁的人：他們看見的，又是什麼？","三民家商一軒老師"]},{"count":7,"theme":"與人同行","title":"向人請教，也成為能幫忙的人","paragraphs":["親愛的同學：","上一封信請你留意自己在乎什麼。讀到第七篇，我想請你回想一次與人合作的經驗。有沒有一件原先以為自己處理得來的事，聽了別人的提醒，才發現還有另一種做法？","韓愈寫「術業有專攻」，說的是學問有先後、各有所長。下次做分組作業或去實習，遇到不會的地方，可以把卡住的那一步說清楚，請人示範一次。如果你恰好懂，也願你耐心陪對方做一遍。遇到意見不同時，不妨像燭之武先聽懂對方在意的事，再想有哪些辦法對雙方都可行。別人的話未必都要接受，但聽懂之後，你會更知道自己為什麼這樣選。","願你有人可以請教，也能成為別人願意請教的人。往後你會面對更多得自己決定的事，這些一起做事、彼此照應的經驗，會陪你走到下一段路。","三民家商一軒老師"]},{"count":14,"theme":"走向未來","title":"寫給十八歲的你","paragraphs":["親愛的同學：","前兩封信陪你認識自己、練習與人同行。讀完這十四篇，你也走到十八歲。接下來，有人升學，有人工作，也有人還在想自己喜歡什麼。如果你暫時答不出「以後想做什麼」，沒關係。先留意哪件事做完了還想再做，哪個問題過了幾天仍想弄懂。這些小事，常比一個響亮的志願更能告訴你方向。","遇到不懂的事，記得韓愈說的「術業有專攻」。一位同學、一位師傅，都可能教你看見原本看不見的地方。也別急著追逐眼下最熱門的路。想想《郁離子》裡那位屢次改行的鄉人，也想想庖丁遇到難處，仍肯停下來看清楚。把一件事練熟，也給自己改變方向的餘地。","若有一天事情不如預期，願你像蘇軾在赤壁那一夜，換個角度，再看看眼前還有什麼值得珍惜。也願你記得《岳陽樓記》裡的牽掛：將來有餘力時，多替身邊的人想一步。照顧好自己，也在能幫忙的時候伸出手。","祝福你身心平安，在自己的步調裡，慢慢長成一個做事踏實、待人有心的大人。","三民家商一軒老師"]}]; const CERTIFICATE = {"title":"線上課程學習證書","course":"三分鐘讀技高古文十四篇","line1":"完成「三分鐘讀技高古文十四篇」線上課程，","line2":"通過全系列十四單元的閱讀檢測與複習，特頒此證，以資證明。","institution":"高雄市立三民家商國文科","teacher":"黃一軒 老師　頒發"}; function certificateMarkup(name, caption, date, action = '') {
   return '<div class="certificate-sheet"><div class="certificate-kicker">'+certificate.course+'</div><h2>'+certificate.title+'</h2><p class="certificate-recipient">茲證明學生 <strong>'+name+'</strong></p><p class="certificate-statement">'+certificate.line1+'<br>'+certificate.line2+'</p><div class="certificate-signature"><span>'+date+'</span><span>'+certificate.institution+'<br><strong>'+certificate.teacher+'</strong></span></div><span class="certificate-caption">'+caption+'</span></div>'+action;
 }; const certificate = CERTIFICATE; const SHOWCASE = false; const COVERS = ["covers/01.jpg","covers/02.jpg","covers/03.jpg","covers/04.jpg","covers/05.jpg","covers/06.jpg","covers/07.jpg","covers/08.jpg","covers/09.jpg","covers/10.jpg","covers/11.jpg","covers/12.jpg","covers/13.jpg","covers/14.jpg"]; const GUEST = false; const BLESSINGS = [["韓愈","願你遇見疑惑時敢開口，也願你有了所得，便樂於教人。"],["陶淵明","願你在匆忙的日子裡，仍有片刻可以安坐，聽見自己真正想過的生活。"],["柳宗元","願你照顧自己和他人時，留一點空間，讓各自的枝葉照本性長成。"],["沈括","願你像看牡丹古畫那樣，多看一處細節，再多問一句憑什麼。好奇心會帶你走得比第一眼更遠。"],["劉基","願你把一門本領學深，也像旱時備舟的人，多為還看不見的日子準備一步。"],["范仲淹","願你順境時記得關心別人，逆境時也守得住心裡的志向。"],["《左傳》敘事者","願你在意見相左時，先聽懂彼此在意什麼，再找一條說得通的路。"],["曹雪芹","願你看見日常裡那些被忽略的難處，也懂得讓好主意照顧到做事的人。"],["王羲之","願你珍惜每一次相聚，也記得為今日的歡喜留下一筆。"],["宋應星","願你讀書時想起紙是怎麼做成的，也在每次動手時，看見尋常材料還能成為什麼。"],["蘇軾","願你在失意時仍能看見眼前的江月，給自己再想一次的從容。"],["沈葆楨","願你面對難題時多想一層，從不同立場找出可以著手的地方。"],["唐贊袞（收錄者）","願你訂規則時，記得替最不熟悉規則的人留一道清楚的路，讓他知道怎麼做，也知道遇到不公可以找誰。"],["莊子","願你在反覆練習裡找到自己的節奏，順手時也記得保持戒慎。"]]; const LESSONS = ["師說","桃花源記","種樹郭橐駝傳","夢溪筆談選","郁離子選","岳陽樓記","燭之武退秦師","賈探春敏慧興利","蘭亭集序","天工開物選","赤壁賦","臺煤減稅片","清代臺灣鐵路買票收費章程","庖丁解牛"];
 let studentToken;
 let studentConfig;
+const courseTime = new Map();
+const timedViews = new Set(['home','video','quiz','result','course-collection']);
+let lastInteraction = -Infinity;
+let lastSample;
+function sampleCourseTime() {
+  const now=performance.now();
+  const active=Boolean(studentToken && state && !document.hidden && timedViews.has(view));
+  if (active && lastSample?.active && lastSample.course===course) {
+    const elapsed=Math.min(now,lastInteraction+45000)-lastSample.now;
+    if (elapsed>0 && now-lastSample.now<=10000) {
+      courseTime.set(course,(courseTime.get(course)||0)+elapsed);
+    }
+  }
+  lastSample={now,course,active};
+}
+for (const kind of ['pointerdown','keydown','scroll']) {
+  window.addEventListener(kind,event=>{
+    if (!event.isTrusted) return;
+    sampleCourseTime();
+    lastInteraction=performance.now();
+  },{passive:true});
+}
+document.addEventListener('visibilitychange',()=>{
+  lastSample=undefined;
+  lastInteraction=-Infinity;
+});
+setInterval(sampleCourseTime,5000);
 async function studentRequest(action,data) {
   studentConfig ??= await (await fetch('student-config.json',{cache:'no-store'})).json();
   const url = studentConfig.api;
@@ -50,13 +101,21 @@ async function studentProof(password,salt) {
   return Array.from(new Uint8Array(bits),n=>n.toString(16).padStart(2,'0')).join('');
 }
 function studentRpc(method,data) {
-  return studentRequest(method,method==='bootstrap'?{course:data}:{mutation:data});
+  if (method==='bootstrap') {
+    lastSample=undefined;
+    return studentRequest(method,{course:data});
+  }
+  sampleCourseTime();
+  const accumulated=courseTime.get(data.course)||0;
+  const activeSeconds=Math.min(900,Math.floor(accumulated/1000));
+  if (activeSeconds) courseTime.set(data.course,accumulated%1000);
+  return studentRequest(method,{mutation:{...data,activeSeconds}});
 }
 function studentLogin(container) {
   return new Promise(resolve=>{
     const schoolFields='<p>從名單選擇帳號，再輸入原本的密碼。</p><p><label>帳號 <select name="id" required disabled><option value="">讀取帳號名單中…</option></select></label></p><button class="quiet" type="button" data-reload-accounts hidden>重新讀取帳號</button>';
     const externalFields='<p><label>電子信箱 <input name="email" type="email" required maxlength="120" autocomplete="email"></label></p><p><label>操作 <select name="operation"><option value="login">登入</option><option value="register">新建帳號</option><option value="reset">忘記密碼</option></select></label></p><div id="external-code" hidden><p><button class="quiet" type="button" data-send-code>寄驗證信</button></p><p><label>驗證碼 <input name="code" maxlength="24" autocomplete="one-time-code"></label></p><p>請在下方輸入至少 12 字元的新密碼。</p></div>';
-    container.innerHTML='<section class="work"><h1>'+(EXTERNAL_PORTAL?'校外學習帳號':'校內學生登入')+'</h1><form class="panel" id="student-login">'+(EXTERNAL_PORTAL?externalFields:schoolFields)+'<p><label>密碼 <input name="password" type="password" required maxlength="128" autocomplete="current-password"></label></p><button class="btn" type="submit">繼續</button><p class="error" role="status"></p></form></section>';
+    container.innerHTML='<section class="work"><h1>'+(EXTERNAL_PORTAL?'校外學習帳號':'校內學生登入')+'</h1><form class="panel" id="student-login">'+(EXTERNAL_PORTAL?externalFields:schoolFields)+'<p><label>密碼 <input name="password" type="password" required maxlength="128" autocomplete="current-password"></label></p><p class="status">系統會保存作答進度，並在儲存作答時一併記錄本課估計活躍時間，供教師查看學習統計。</p><button class="btn" type="submit">繼續</button><p class="error" role="status"></p></form></section>';
     const form=container.querySelector('form');
     const status=form.querySelector('[role=status]');
     if (!EXTERNAL_PORTAL) {
@@ -178,11 +237,16 @@ const videoFor = () => 'https://www.youtube.com/watch?v='+COURSES[course].video;
 const courseName = () => COURSES[course].name;
 const bookTitle = () => '〈'+courseName()+'〉';
 const storageKey = i => 'shishuo.demo.v1'+(i?'.course-'+i:'');
+const guestRecords = new Map();
+function localRecord(index) {
+  if (GUEST) return guestRecords.get(index);
+  return JSON.parse(localStorage.getItem(storageKey(index)) || 'null');
+}
 function localProgress() {
   return Object.fromEntries(COURSES.flatMap((_,i)=>{
-    const raw = localStorage.getItem(storageKey(i));
-    if (!raw) return [];
-    return [[i,JSON.parse(raw).results.R?.passed?'mastered':'started']];
+    const record = localRecord(i);
+    if (!record) return [];
+    return [[i,record.results.R?.passed?'mastered':'started']];
   }));
 }
 const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -202,11 +266,12 @@ function rpc(method, data) {
       return Promise.resolve({record,progress:Object.fromEntries(COURSES.map((_,i)=>[i,'mastered'])),
         questions:visibleQuestions(),teacher:false,available:['A','R']});
     }
-    const record = prepareDrafts(JSON.parse(localStorage.getItem(storageKey(course)) || 'null') || emptyRecord());
+    const record = prepareDrafts(localRecord(course) || emptyRecord());
     const now = new Date().toISOString();
     if (method === 'mutate') {
       updateRecord(record, data, now, GUEST ? "guest" : true);
-      localStorage.setItem(storageKey(course), JSON.stringify(record));
+      if (GUEST) guestRecords.set(course,record);
+      else localStorage.setItem(storageKey(course), JSON.stringify(record));
     }
     if (method === 'teacherSnapshot') {
       if (GUEST) throw new Error('訪客頁為自主練習。');
@@ -247,6 +312,7 @@ function nextStep() {
   return ['result:'+(record.results.B?'B':'A'),'查看檢測結果'];
 }
 function render() {
+  if (STUDENT_PORTAL) sampleCourseTime();
   document.querySelector('#teacher-link').hidden = !state.teacher;
   document.querySelectorAll('nav button').forEach(el=>{
     if (el.dataset.do === view) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
@@ -264,7 +330,7 @@ function render() {
     const questions = state.questions[key], q = questions[index], draft = state.record.drafts[key] || [];
     const done = draft.filter(value=>value!==null).length;
     const label = titles[key]+' '+(index+1)+'／'+questions.length;
-    root.innerHTML = page(label,'<div class="question-nav" aria-label="跳至指定題號">'+questions.map((_,i)=>'<button '+(i===index?'aria-current="step" ':'')+'class="'+(draft[i]!=null?'filled':'')+'" data-do="jump:'+i+'">'+(i+1)+'</button>').join('')+'</div><div class="panel result"><span class="label">'+esc(q.skill)+'</span><h2>'+esc(q.prompt)+'</h2><div class="options">'+q.options.map((option,i)=>'<button class="option" aria-pressed="'+(draft[index]===i)+'" data-do="answer:'+i+'">'+letters[i]+'　'+esc(option)+'</button>').join('')+'</div><p class="status">'+(remote?'已作答 ':'已儲存 ')+done+'／'+questions.length+' 題'+(remote?' · <span data-save-status role="status"></span>':'')+'</p>'+(remote?'<button class="quiet" data-do="retry-save" hidden>重試儲存</button>':'')+ '<div class="actions toolbar">'+(index?button('上一題','jump:'+(index-1),true):button('回課程','home',true))+(index<questions.length-1?button('下一題','jump:'+(index+1)):button('交卷','submit'))+'</div></div>');
+    root.innerHTML = page(label,'<div class="question-nav" aria-label="跳至指定題號">'+questions.map((_,i)=>'<button '+(i===index?'aria-current="step" ':'')+'class="'+(draft[i]!=null?'filled':'')+'" data-do="jump:'+i+'">'+(i+1)+'</button>').join('')+'</div><div class="panel result"><span class="label">'+esc(q.skill)+'</span><h2>'+esc(q.prompt)+'</h2><div class="options">'+q.options.map((option,i)=>'<button class="option" aria-pressed="'+(draft[index]===i)+'" data-do="answer:'+i+'">'+letters[i]+'　'+esc(option)+'</button>').join('')+'</div><p class="status">'+(remote||GUEST?'已作答 ':'已儲存 ')+done+'／'+questions.length+' 題'+(remote?' · <span data-save-status role="status"></span>':'')+'</p>'+(remote?'<button class="quiet" data-do="retry-save" hidden>重試儲存</button>':'')+ '<div class="actions toolbar">'+(index?button('上一題','jump:'+(index-1),true):button('回課程','home',true))+(index<questions.length-1?button('下一題','jump:'+(index+1)):button('交卷','submit'))+'</div></div>');
     if (remote) updateSaveStatus();
   } else if (view === 'result') {
     const result = state.record.results[key];
@@ -431,8 +497,7 @@ if (remote) window.addEventListener('beforeunload',event=>{
 });
 function renderTeacherLogin() {
   view = 'teacher-login';
-  const selector = TEACHER_PORTAL?'<label>課程 <select id="teacher-course" name="course">'+LESSONS.map((lesson,i)=>'<option value="'+i+'"'+(i===course?' selected':'')+'>'+esc(lesson)+'</option>').join('')+'</select></label>':'';
-  root.innerHTML = page('教師登入','<form id="teacher-auth" class="panel">'+selector+'<label for="teacher-password">教師密碼</label><input id="teacher-password" name="password" type="password" autocomplete="current-password" required maxlength="120"><button class="btn" type="submit">查看班級</button><p id="teacher-message" class="error" role="status"></p></form>');
+  root.innerHTML = page('教師登入','<form id="teacher-auth" class="panel"><label for="teacher-password">教師密碼</label><input id="teacher-password" name="password" type="password" autocomplete="current-password" required maxlength="120"><button class="btn" type="submit">'+(TEACHER_PORTAL?'開啟 14 課總覽':'查看班級')+'</button><p id="teacher-message" role="status"></p></form>',TEACHER_PORTAL?'教師管理區':bookTitle());
   root.querySelector('#teacher-password').focus();
 }
 document.addEventListener('submit',async event=>{
@@ -441,19 +506,30 @@ document.addEventListener('submit',async event=>{
   if (pending) return;
   pending = true;
   notice.textContent = '';
-  const password = event.target.elements.password.value;
-  const selectedCourse = TEACHER_PORTAL?Number(event.target.elements.course.value):course;
-  event.target.reset();
+  const form=event.target;
+  const password=form.elements.password.value;
+  const submit=form.querySelector('[type=submit]');
+  const message=form.querySelector('#teacher-message');
+  form.reset();
+  submit.disabled=true;
+  message.className='status';
+  message.textContent='讀取學習統計中…';
   try {
-    const snapshot = await rpc('teacherSnapshot',{password,course:selectedCourse});
-    if (TEACHER_PORTAL) {course=selectedCourse; state={questions:snapshot.questions};}
-    view = 'teacher';
-    renderTeacher(snapshot);
+    const snapshot = await rpc('teacherSnapshot',{password,course});
+    if (TEACHER_PORTAL) {
+      teacherData=snapshot;
+      teacherGroup=0;
+      renderTeacherDashboard();
+    } else {
+      view='teacher';
+      renderTeacher(snapshot);
+    }
     root.querySelector('h1').focus();
   } catch(error) {
-    root.querySelector('#teacher-password').focus();
-    root.querySelector('#teacher-message').textContent = error.message || '目前無法登入。';
-  } finally {pending = false;}
+    form.elements.password.focus();
+    message.className='error';
+    message.textContent = error.message || '目前無法登入。';
+  } finally {pending=false;submit.disabled=false;}
 });
 document.addEventListener('click',async event=>{
   const control = event.target.closest('[data-do]');
@@ -468,6 +544,14 @@ document.addEventListener('click',async event=>{
   notice.textContent = '';
   pending = true;
   try {
+    if (TEACHER_PORTAL && teacherData && ['teacher-group','teacher-detail','teacher-dashboard'].includes(action)) {
+      if (action==='teacher-group') teacherGroup=Number(arg);
+      if (action==='teacher-detail') renderTeacherCourse(Number(arg));
+      else renderTeacherDashboard();
+      root.querySelector('h1').focus();
+      window.scrollTo(0,0);
+      return;
+    }
     if (remote && ['course','course-page','quiz','result','submit','correct','retry-save'].includes(action)) await flushAnswers();
     if (action === 'retry-save') return;
     if (action === 'certificate-mail' && STUDENT_PORTAL) {await studentCertificate(); return;}
@@ -488,6 +572,7 @@ document.addEventListener('click',async event=>{
       return;
     }
     if (action === 'teacher') {
+      if (TEACHER_PORTAL) {teacherData=undefined;state=undefined;}
       renderTeacherLogin();
       return;
     } else {
@@ -533,7 +618,7 @@ document.addEventListener('click',async event=>{
       if (window.location.search && Number.isInteger(requested) && COURSES[requested]) {course=requested; view='home';}
     }
     state = await rpc('bootstrap',course);
-    userStatus.textContent = SHOWCASE?'全通關模擬 · 與個人紀錄分開':remote?'校內學習區':GUEST?'訪客練習 · 紀錄保存在此瀏覽器':'原型試玩 · 紀錄保存在此瀏覽器';
+    userStatus.textContent = SHOWCASE?'全通關模擬 · 與個人紀錄分開':remote?(EXTERNAL_PORTAL?'校外學習區':'校內學習區'):GUEST?'免登入練習 · 不保存進度':'原型試玩 · 紀錄保存在此瀏覽器';
     render();
   } catch(error){root.innerHTML = page('無法進入學習區','<p class="error">'+esc(error.message || '請確認登入帳號。')+'</p>');}
 })();
