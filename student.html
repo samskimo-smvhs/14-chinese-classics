@@ -54,11 +54,39 @@ function studentRpc(method,data) {
 }
 function studentLogin(container) {
   return new Promise(resolve=>{
-    const schoolFields='<p>輸入老師登記的班級、座號和舊密碼。</p><p><label>班級 <input name="className" maxlength="70"></label></p><p><label>座號 <input name="seat" inputmode="numeric" maxlength="3"></label></p><details><summary>改用完整舊帳號</summary><p><label>舊帳號 <input name="id" maxlength="80" autocomplete="username"></label></p></details>';
+    const schoolFields='<p>從名單選擇帳號，再輸入原本的密碼。</p><p><label>帳號 <select name="id" required disabled><option value="">讀取帳號名單中…</option></select></label></p><button class="quiet" type="button" data-reload-accounts hidden>重新讀取帳號</button>';
     const externalFields='<p><label>電子信箱 <input name="email" type="email" required maxlength="120" autocomplete="email"></label></p><p><label>操作 <select name="operation"><option value="login">登入</option><option value="register">新建帳號</option><option value="reset">忘記密碼</option></select></label></p><div id="external-code" hidden><p><button class="quiet" type="button" data-send-code>寄驗證信</button></p><p><label>驗證碼 <input name="code" maxlength="24" autocomplete="one-time-code"></label></p><p>請在下方輸入至少 12 字元的新密碼。</p></div>';
     container.innerHTML='<section class="work"><h1>'+(EXTERNAL_PORTAL?'校外學習帳號':'校內學生登入')+'</h1><form class="panel" id="student-login">'+(EXTERNAL_PORTAL?externalFields:schoolFields)+'<p><label>密碼 <input name="password" type="password" required maxlength="128" autocomplete="current-password"></label></p><button class="btn" type="submit">繼續</button><p class="error" role="status"></p></form></section>';
     const form=container.querySelector('form');
     const status=form.querySelector('[role=status]');
+    if (!EXTERNAL_PORTAL) {
+      const select=form.elements.id;
+      const submit=form.querySelector('[type=submit]');
+      const reload=form.querySelector('[data-reload-accounts]');
+      async function loadAccounts() {
+        submit.disabled=true;
+        select.disabled=true;
+        reload.hidden=true;
+        status.textContent='';
+        try {
+          const accounts=await studentRequest('school-accounts');
+          select.replaceChildren(new Option(accounts.length?'請選擇帳號':'目前沒有可選帳號',''));
+          for (const account of accounts) select.add(new Option(account,account));
+          select.disabled=!accounts.length;
+          submit.disabled=!accounts.length;
+          if (!accounts.length) {
+            reload.hidden=false;
+            status.textContent='名單尚未有可用帳號，請聯絡老師。';
+          }
+        } catch(error) {
+          select.replaceChildren(new Option('無法讀取帳號',''));
+          status.textContent=error.message;
+          reload.hidden=false;
+        }
+      }
+      reload.addEventListener('click',loadAccounts);
+      loadAccounts();
+    }
     if (EXTERNAL_PORTAL) {
       const send=form.querySelector('[data-send-code]');
       form.elements.operation.addEventListener('change',()=>{
@@ -84,13 +112,10 @@ function studentLogin(container) {
       const control=form.querySelector('button[type=submit]');
       control.disabled=true;
       status.textContent='驗證中…';
-      const {id,className,seat,email,password,code,operation}=Object.fromEntries(new FormData(form));
+      const {id,email,password,code,operation}=Object.fromEntries(new FormData(form));
       try {
-        const normalizedSeat=(seat||'').trim().normalize('NFKC');
-        const hasSeat=/^\d{1,3}$/.test(normalizedSeat) && Number(normalizedSeat)>0;
-        const account=EXTERNAL_PORTAL?email.trim().toLowerCase():id.trim() || (className.trim() && hasSeat
-          ? className.trim()+'_'+String(Number(normalizedSeat)).padStart(2,'0') : '');
-        if (!account) throw Error('請填班級和有效座號，或輸入完整舊帳號。');
+        const account=EXTERNAL_PORTAL?email.trim().toLowerCase():id;
+        if (!account) throw Error('請先選擇帳號。');
         const salt=await studentRequest('salt',{id:account});
         const entered=EXTERNAL_PORTAL?password:password.trim();
         const proof=await studentProof(entered,salt);
